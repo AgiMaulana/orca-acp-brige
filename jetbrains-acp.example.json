@@ -7,7 +7,8 @@
       ],
       "env": {
         "ORCA_CLI_COMMAND": "/usr/local/bin/orca",
-        "ORCA_ACP_AGENT": "codex"
+        "ORCA_ACP_KIRO_COMMAND": "/Users/agi.maulana/.local/bin/kiro-cli",
+        "ORCA_ACP_AGENT": "default"
       }
     }
   }
