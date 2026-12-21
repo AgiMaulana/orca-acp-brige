@@ -3,7 +3,7 @@
   "execution": "trusted-worker",
   "id": "acp-bridge",
   "name": "ACP Bridge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Expose Orca chat agents to ACP clients through a local stdio bridge.",
   "engines": {
     "orca": ">=1.4.246"

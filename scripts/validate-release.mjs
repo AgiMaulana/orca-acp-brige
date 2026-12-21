@@ -19,6 +19,24 @@ for (const file of entries) {
   assert(!path.isAbsolute(file) && !file.split(/[\\/]/).includes('..'), `Invalid entry: ${file}`);
   assert(fs.statSync(file).isFile(), `Missing entry: ${file}`);
 }
+// Orca limits each declared image artifact to 1 MiB.
+const images = [
+  ...(manifest.icon ? [manifest.icon] : []),
+  ...(manifest.cover?.path ? [manifest.cover.path] : []),
+  ...(manifest.screenshots ?? []).map(shot => shot.path),
+];
+for (const file of images) {
+  assert(fs.statSync(file).size <= 1_048_576, `Image exceeds Orca's 1 MiB limit: ${file}`);
+}
+// PNG screenshots must meet Orca's minimum dimensions.
+for (const shot of manifest.screenshots ?? []) {
+  if (!shot.path.toLowerCase().endsWith('.png')) continue;
+  const png = fs.readFileSync(shot.path);
+  assert(png.length >= 24 && png.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')),
+    `Invalid PNG screenshot: ${shot.path}`);
+  assert(png.readUInt32BE(16) >= 1280 && png.readUInt32BE(20) >= 800,
+    `Screenshot must be at least 1280×800: ${shot.path}`);
+}
 for (const dir of ['.', 'scripts']) {
   for (const file of fs.readdirSync(dir)) {
     if (!/\.(mjs|js)$/.test(file)) continue;
