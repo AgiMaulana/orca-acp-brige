@@ -230,7 +230,7 @@ async function dispatch(method, params = {}) {
         loadSession: false, sessionCapabilities: { options: {}, close: {} },
         promptCapabilities: { image: false, audio: false, embeddedContext: false }
       },
-      agentInfo: { name: 'orca-acp-bridge', title: 'Orca ACP Bridge', version: '0.2.0' },
+      agentInfo: { name: 'orca-acp-bridge', title: 'Orca ACP Bridge', version: '0.2.1' },
       authMethods: []
     };
   }

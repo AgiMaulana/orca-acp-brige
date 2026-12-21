@@ -4,7 +4,7 @@ const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAl
 const rect = (x,y,w,h,fill,stroke='none',r=12) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
 const text = (x,y,s,size=16,color='#e2eaf6',weight=400) => `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-weight="${weight}">${escape(s)}</text>`;
 const line = (x,y,x2,y2,color='#26364b') => `<path d="M${x} ${y} L${x2} ${y2}" stroke="${color}" fill="none"/>`;
-const wrap = body => `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0c1e32"/><stop offset="1" stop-color="#102b36"/></linearGradient></defs><g font-family="Arial, Helvetica, sans-serif">${rect(0,0,1280,760,'url(#bg)','none',0)}${body}</g></svg>`;
+const wrap = body => `<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="836" viewBox="0 0 1280 760"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0c1e32"/><stop offset="1" stop-color="#102b36"/></linearGradient></defs><g font-family="Arial, Helvetica, sans-serif">${rect(0,0,1280,760,'url(#bg)','none',0)}${body}</g></svg>`;
 function shell(title,subtitle) {
   return rect(48,42,1184,674,'#111b2a','#38516b',18)
     + rect(48,42,1184,52,'#192638','none',18)

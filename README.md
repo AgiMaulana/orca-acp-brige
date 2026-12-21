@@ -2,12 +2,61 @@
 
 ![ACP Bridge connecting an IDE to local coding agents](docs/cover.png)
 
-[GitHub releases](https://github.com/AgiMaulana/orca-acp-brige/releases) · [Setup](#connect-an-ide) · [Illustrations](#screenshots)
+[Orca plugin listing](https://orca.dev/plugins/agimaulana/orca-acp-brige) · [GitHub releases](https://github.com/AgiMaulana/orca-acp-brige/releases) · [Installed plugin setup](#connect-after-installing-from-orca-ade) · [Illustrations](#screenshots)
 
 An experimental ACP v1 stdio adapter for the Orca desktop IDE (onorca.dev).
 It launches a configured agent in the workspace and returns its replies to
 an ACP client. The default route uses Orca chats. Optional direct ACP routes
 run the selected provider in the workspace.
+
+## Connect after installing from Orca ADE
+
+Open <https://orca.dev/plugins/agimaulana/orca-acp-brige> to find ACP Bridge.
+Install it from **Settings → Plugins** in Orca and enable it after reviewing
+the access prompt.
+The plugin supplies the server files. You do not need to clone the repository
+or install a development folder.
+
+1. In Orca's command palette, run **ACP Bridge: Show server path**. Copy the
+   absolute path ending in `server.mjs` from the result.
+2. Install Node.js 18 or newer if needed. Find the absolute paths to Node and
+   the Orca CLI in your terminal with `command -v node` and
+   `command -v orca`. Keep Orca running on the same machine, open the project
+   as an Orca workspace, and make sure your chosen agent is installed and signed in.
+3. In your ACP client, add a custom stdio agent using Node as the executable
+   and the installed `server.mjs` path as its first argument. For JetBrains
+   IDEs, open **AI Chat → Add Custom Agent** and merge this entry into
+   `~/.jetbrains/acp.json`:
+
+   ```json
+   {
+     "agent_servers": {
+       "Orca Bridge": {
+         "command": "/absolute/path/to/node",
+         "args": ["/absolute/path/from/show-server-path/server.mjs"],
+         "env": {
+           "ORCA_CLI_COMMAND": "/absolute/path/to/orca",
+           "ORCA_ACP_ROUTE": "orca",
+           "ORCA_ACP_AGENT": "default"
+         }
+       }
+     }
+   }
+   ```
+
+   Replace all three paths with the values from steps 1 and 2. Preserve any
+   existing entries in the file. On Windows, use the corresponding executable
+   paths and escape backslashes in JSON, or use forward slashes. In PowerShell,
+   use `(Get-Command node).Source` and `(Get-Command orca).Source` to locate them.
+4. Save the configuration, reconnect or restart the ACP client, and select
+   **Orca Bridge** in its agent picker. Open the project that matches the Orca
+   workspace and send a prompt.
+
+The client launches the bridge over stdin/stdout. Installing the Orca plugin
+does not automatically register an agent in another IDE. After updating the
+plugin, run **Show server path** again and update the client's argument if
+the installed path changed. See [IDE configuration](#intellij-idea-and-android-studio)
+for route and model options, including direct ACP agents.
 
 ## Backend architecture
 
@@ -221,7 +270,7 @@ choices available from each route.
 to `both`. Add `ORCA_ACP_KIRO_COMMAND` if Kiro is outside the IDE's PATH.
 The harness menu then includes Orca-managed and direct entries.
 
-## Connect an IDE
+## Connect an IDE from source
 
 Requirements: Node.js 18 or newer, a running Orca desktop with a recent CLI
 supporting `agent launch/send/wait/read`, and an installed, authenticated
@@ -250,21 +299,17 @@ launch that agent as a structured chat, enable Chat for it in Orca settings
 or choose another agent. The client working directory must resolve to a
 workspace known to Orca.
 
-## Optional Orca plugin
+## Install from a source folder
 
-The folder is also an Orca plugin. Install it from the extracted folder:
+For a local checkout or extracted release, you can install the plugin with:
 
 ```sh
 orca plugin install /absolute/path/to/orca-acp-bridge --json
 ```
 
-Orca will return an approval command and the requested access. Review those
-details before running the returned command. The plugin runs a trusted Node
-worker with your account's access and requests no additional host API
-capabilities. In Orca's command palette, run **ACP Bridge: Show server path**
-to find the installed server file. Installing the plugin does not register
-an ACP agent in your other IDE; configure that IDE separately. You can also
-run the bridge directly from this folder without installing the plugin.
+Review the access details before running the approval command returned by Orca.
+For development, you can also point your ACP client directly at the checkout's
+`server.mjs` without installing the plugin.
 
 ## Current limits
 
