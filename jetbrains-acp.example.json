@@ -1,0 +1,14 @@
+{
+  "agent_servers": {
+    "Orca Bridge": {
+      "command": "/Users/agi.maulana/.nvm/versions/node/v24.22.1/bin/node",
+      "args": [
+        "/Users/agi.maulana/Documents/Workspace/orca-acp-bridge/server.mjs"
+      ],
+      "env": {
+        "ORCA_CLI_COMMAND": "/usr/local/bin/orca",
+        "ORCA_ACP_AGENT": "codex"
+      }
+    }
+  }
+}
