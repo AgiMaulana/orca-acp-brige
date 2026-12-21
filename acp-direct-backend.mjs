@@ -2,6 +2,7 @@ import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createInterface } from 'node:readline';
 import { randomUUID } from 'node:crypto';
+import { agentPath } from './direct-agent-discovery.mjs';
 
 const exec = promisify(execFile);
 
@@ -9,7 +10,8 @@ const exec = promisify(execFile);
 // the IDE. Other client methods are not advertised to the provider.
 function connect(executable, args, name, onPermission) {
   const child = spawn(executable, args, {
-    stdio: ['pipe', 'pipe', 'pipe']
+    stdio: ['pipe', 'pipe', 'pipe'],
+    env: { ...process.env, PATH: agentPath(process.env) }
   });
   const pending = new Map();
   let nextId = 0;

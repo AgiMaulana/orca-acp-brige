@@ -1,5 +1,9 @@
 # Orca ACP Bridge
 
+![ACP Bridge connecting an IDE to local coding agents](docs/cover.png)
+
+[GitHub releases](https://github.com/AgiMaulana/orca-acp-brige/releases) · [Setup](#connect-an-ide) · [Illustrations](#screenshots)
+
 An experimental ACP v1 stdio adapter for the Orca desktop IDE (onorca.dev).
 It launches a configured agent in the workspace and returns its replies to
 an ACP client. The default route uses Orca chats. Optional direct ACP routes
@@ -75,13 +79,36 @@ If Android Studio cannot find Kiro on its PATH, set
 Kiro can take several seconds to publish its model catalog and to resolve
 effort choices after a model change.
 
-### Other direct ACP agents
+### Automatic direct ACP discovery
 
-Orca's CLI supplies models for supported harnesses such as Codex, Claude,
-OpenCode and OMP. For an additional harness with its own ACP server, configure
+The bridge finds installed ACP entry points for Kiro, Antigravity, OpenCode,
+Codex, Claude, Gemini, Qwen, Copilot and Amp. It checks the IDE's PATH and
+common local executable directories. Only locally available commands are
+listed. A listed command may still require sign-in or may lack model selectors.
+Discovery never downloads packages or installs agents. Command names and
+arguments follow the [ACP registry](https://github.com/agentclientprotocol/registry)
+and installed CLI help.
+
+Use `ORCA_ACP_ROUTE` to choose which agents an ACP server exposes.
+
+| Value | Agent menu |
+| --- | --- |
+| `orca` | Orca CLI harnesses |
+| `direct` | Direct ACP harnesses |
+| `both` | Both routes, the default |
+
+To keep the menus separate, add the two entries from
+[jetbrains-acp.example.json](jetbrains-acp.example.json) to Android Studio's
+ACP configuration. They appear as **Orca Bridge** and **Orca Direct ACP**
+in the IDE's agent selector. Each has its own harness menu and model picker.
+The IDE controls the composer buttons, so ACP does not let the bridge add
+two gear buttons to one composer.
+
+For an additional harness with its own ACP server, configure
 `ORCA_ACP_DIRECT_AGENTS` as a JSON array in the IDE's environment. Each entry
-requires a unique ID, name, executable and argument array. For example, replace
-the example values with the harness's actual ACP command.
+requires a unique ID, name, executable and argument array. Explicit entries
+override discovery for the same ID. Replace the example values with the
+harness's actual ACP command.
 
 ```json
 [
@@ -111,14 +138,88 @@ Install or update JetBrains AI Assistant if available for your IDE version.
 Open AI Chat and select **Add Custom Agent**. JetBrains uses
 `~/.jetbrains/acp.json` for custom agents. Merge the `agent_servers` entry
 from `jetbrains-acp.example.json` into that file, preserving other entries.
-The example uses the Node and Orca paths found on this Mac. Update the Node
-path if your installed version changes.
+Replace the example executable and server paths with paths on your machine.
 
 Select **Orca Bridge** in AI Chat. Disable passing custom and IDE MCP
 servers for this agent if the IDE sends them, since this bridge does not
 forward client MCP servers. Open the project in Orca first so its workspace
 can be resolved. See [JetBrains ACP documentation](https://www.jetbrains.com/help/ai-assistant/acp.html)
 for the IDE setup.
+
+### ACP configuration reference
+
+The complete two-entry example is in
+[jetbrains-acp.example.json](jetbrains-acp.example.json). Replace its paths
+with paths on your machine before merging it into `~/.jetbrains/acp.json`.
+The two entries start separate instances of the same bridge.
+
+| Field | Meaning |
+| --- | --- |
+| `agent_servers` | The IDE's object containing custom ACP server definitions. Preserve existing entries when merging. |
+| `Orca Bridge`, `Orca Direct ACP` | Display names in the IDE's agent picker. You can rename them. |
+| `command` | Absolute path to the Node.js executable that starts the bridge. Find it with `command -v node`. |
+| `args` | Arguments passed to Node. The first is the absolute path to this repository's `server.mjs`. |
+| `env` | Environment variables passed to the bridge process. Paths here are literal strings. |
+| `ORCA_CLI_COMMAND` | Path to the Orca CLI executable. Find it with `command -v orca`. Used by the Orca route and the combined route. Defaults to `orca` on PATH. |
+| `ORCA_ACP_KIRO_COMMAND` | Path to `kiro-cli`. Find it with `command -v kiro-cli`. Optional when the bridge can find Kiro locally. |
+| `ORCA_ACP_ROUTE` | `orca` shows Orca-managed harnesses, `direct` shows direct ACP harnesses, and `both` shows both. Defaults to `both`. |
+| `ORCA_ACP_AGENT` | Initial harness ID. `default` follows Orca's default on the Orca route, and `kiro-direct` selects direct Kiro when available. The unset preference is `codex`. If unavailable, the bridge falls back to the first default or installed agent. |
+| `ORCA_ACP_DIRECT_AGENTS` | Optional JSON array encoded as an environment string for additional or overridden direct ACP commands. Each object has `id`, `name`, `command` and `args`. See [Automatic direct ACP discovery](#automatic-direct-acp-discovery). |
+| `ORCA_ACP_BACKEND` | Orca integration implementation. Defaults to `cli`, the only supported value today. Usually omit it. |
+
+Use absolute executable paths when the IDE's PATH differs from your terminal.
+JSON does not expand `~` or shell variables in these fields. Restart the ACP
+connection after changing the configuration.
+
+### Choose a setup
+
+**Orca only.** Use Orca-managed chats and their supported model selectors.
+Replace the example paths with your own.
+
+```json
+{
+  "agent_servers": {
+    "Orca Bridge": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/orca-acp-bridge/server.mjs"],
+      "env": {
+        "ORCA_CLI_COMMAND": "/absolute/path/to/orca",
+        "ORCA_ACP_ROUTE": "orca",
+        "ORCA_ACP_AGENT": "default"
+      }
+    }
+  }
+}
+```
+
+**Direct Kiro and other local ACP harnesses.** Start with Kiro and discover
+other supported local ACP commands. Direct chats stay outside Orca's history.
+The direct route does not require the Orca CLI.
+
+```json
+{
+  "agent_servers": {
+    "Orca Direct ACP": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/orca-acp-bridge/server.mjs"],
+      "env": {
+        "ORCA_ACP_KIRO_COMMAND": "/absolute/path/to/kiro-cli",
+        "ORCA_ACP_ROUTE": "direct",
+        "ORCA_ACP_AGENT": "kiro-direct"
+      }
+    }
+  }
+}
+```
+
+**Both, with separate menus.** Merge the two entries from
+[jetbrains-acp.example.json](jetbrains-acp.example.json). Switch between them
+in the IDE's agent picker. The bridge exposes the harness, model and effort
+choices available from each route.
+
+**Both in one menu.** Use the Orca-only example and change `ORCA_ACP_ROUTE`
+to `both`. Add `ORCA_ACP_KIRO_COMMAND` if Kiro is outside the IDE's PATH.
+The harness menu then includes Orca-managed and direct entries.
 
 ## Connect an IDE
 
@@ -195,3 +296,15 @@ unknown, register it in Orca and reconnect. CLI errors are returned to the
 ACP client; stdout is reserved for protocol messages.
 
 Protocol reference: https://agentclientprotocol.com/protocol/v1/overview
+
+## Screenshots
+
+The following are illustrative previews of the available controls and routes. Actual controls depend on the ACP client and installed agents.
+
+![Illustration of agent and model selectors](docs/agents.png)
+
+![Illustration of Orca and direct ACP routes](docs/routes.png)
+
+## License
+
+[MIT](LICENSE)

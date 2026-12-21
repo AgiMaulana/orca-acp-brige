@@ -5,10 +5,44 @@
   "name": "ACP Bridge",
   "version": "0.2.0",
   "description": "Expose Orca chat agents to ACP clients through a local stdio bridge.",
-  "engines": { "orca": ">=1.4.246" },
+  "engines": {
+    "orca": ">=1.4.246"
+  },
   "main": "plugin.mjs",
   "capabilities": [],
   "contributes": {
-    "commands": [{ "id": "acp.setup", "title": "ACP Bridge: Show server path", "when": "global" }]
-  }
+    "commands": [
+      {
+        "id": "acp.setup",
+        "title": "ACP Bridge: Show server path",
+        "when": "global"
+      }
+    ]
+  },
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "author": {
+    "name": "AgiMaulana",
+    "url": "https://github.com/AgiMaulana"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/AgiMaulana/orca-acp-brige",
+  "icon": "docs/icon.png",
+  "cover": {
+    "path": "docs/cover.png",
+    "alt": "Illustration of an IDE connected to local coding agents through ACP Bridge."
+  },
+  "screenshots": [
+    {
+      "path": "docs/agents.png",
+      "alt": "Illustrated ACP client agent and model selectors.",
+      "caption": "Agent and model selection (illustration)",
+      "theme": "dark"
+    },
+    {
+      "path": "docs/routes.png",
+      "alt": "Illustrated Orca and direct ACP routes.",
+      "caption": "Separate Orca and direct ACP routes (illustration)",
+      "theme": "dark"
+    }
+  ]
 }

@@ -59,7 +59,7 @@ function selectedModel(session) {
 
 function options(session) {
   const list = [{
-    id: 'agent', name: 'Orca agent', category: 'mode',
+    id: 'agent', name: backend.agentSelectorName || 'Orca agent', category: 'mode',
     type: 'select', currentValue: session.agent,
     ...(session.catalogError ? { description: 'Model discovery unavailable: ' + session.catalogError } : {}),
     options: session.agents.map(item => ({ value: item.id, name: item.name || item.id }))

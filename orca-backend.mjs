@@ -19,6 +19,7 @@ import { withDirectAgents } from './orca-hybrid-backend.mjs';
  * @property {(chatId: string) => void} [closeChat]
  * @property {(chatId: string) => boolean} [cancelChat]
  * @property {(agent: string) => boolean} [isDirectAgent]
+ * @property {string} [agentSelectorName]
  * @property {() => void} [dispose]
  */
 

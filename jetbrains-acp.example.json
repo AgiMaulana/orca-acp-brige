@@ -1,14 +1,27 @@
 {
   "agent_servers": {
     "Orca Bridge": {
-      "command": "/Users/agi.maulana/.nvm/versions/node/v24.22.1/bin/node",
+      "command": "/absolute/path/to/node",
       "args": [
-        "/Users/agi.maulana/Documents/Workspace/orca-acp-bridge/server.mjs"
+        "/absolute/path/to/orca-acp-bridge/server.mjs"
       ],
       "env": {
-        "ORCA_CLI_COMMAND": "/usr/local/bin/orca",
-        "ORCA_ACP_KIRO_COMMAND": "/Users/agi.maulana/.local/bin/kiro-cli",
+        "ORCA_CLI_COMMAND": "/absolute/path/to/orca",
+        "ORCA_ACP_KIRO_COMMAND": "/absolute/path/to/kiro-cli",
+        "ORCA_ACP_ROUTE": "orca",
         "ORCA_ACP_AGENT": "default"
+      }
+    },
+    "Orca Direct ACP": {
+      "command": "/absolute/path/to/node",
+      "args": [
+        "/absolute/path/to/orca-acp-bridge/server.mjs"
+      ],
+      "env": {
+        "ORCA_CLI_COMMAND": "/absolute/path/to/orca",
+        "ORCA_ACP_KIRO_COMMAND": "/absolute/path/to/kiro-cli",
+        "ORCA_ACP_ROUTE": "direct",
+        "ORCA_ACP_AGENT": "kiro-direct"
       }
     }
   }
